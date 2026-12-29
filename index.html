@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sidecar | Autonomous Agent Orchestration — Telozion</title>
+  <meta name="description" content="Sidecar is an autonomous AI agent orchestration and dispatch engine coordinating multi-stage engineering workflows through milestone-based, cryptographically bound work contracts and autonomous PR monitoring." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030407;
+      --surface: #0a0c12;
+      --surface-alt: #06080d;
+      --fg: #f4f4f6;
+      --muted: #a1a6b3;
+      --subtle: #6e7485;
+      --gold: #e5b869;
+      --cyan: #7dd3fc;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-gold: rgba(229, 184, 105, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 4, 7, 0.94);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--gold);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 64px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 0%, rgba(229, 184, 105, 0.08), transparent 55%);
+    }
+    .hero-frame {
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+    .hero-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .hero-copy {
+      max-width: 780px;
+      margin: 40px auto 0;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 28px;
+      height: 1px;
+      background: rgba(229, 184, 105, 0.6);
+    }
+    h1, h2, h3 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    .hero-copy h1 {
+      margin-top: 16px;
+      font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+      line-height: 1.12;
+    }
+    .hero-copy p {
+      margin: 20px auto 0;
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 660px;
+    }
+    .cta-row {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .btn-primary {
+      background: #ffffff;
+      color: #030407;
+    }
+    .btn-primary:hover { background: #f3e2c0; }
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+    }
+    .btn-ghost:hover {
+      border-color: var(--border-gold);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    /* Sections */
+    section {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .surface-alt { background: var(--surface-alt); }
+    .section-head {
+      max-width: 720px;
+      margin-bottom: 40px;
+    }
+    .section-head h2 {
+      margin-top: 14px;
+      font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+      line-height: 1.16;
+    }
+    .section-head p {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* Feature Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.2s ease;
+    }
+    .card:hover { border-color: var(--border-gold); }
+    .card-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .card h3 {
+      margin-top: 10px;
+      font-size: 1.45rem;
+      color: #ffffff;
+    }
+    .card p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Workflow Steps */
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .step-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--cyan);
+    }
+    .step h3 {
+      margin-top: 10px;
+      font-family: "Inter", sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .step p {
+      margin: 8px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      padding: 48px 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-links a:hover { color: var(--gold); }
+
+    @media (max-width: 900px) {
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .flow { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        SIDECAR
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#architecture">Architecture</a>
+        <a href="#workflow">PR Workflow</a>
+        <a href="https://github.com/telozion/sidecar" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://telozion.com" target="_blank" rel="noopener noreferrer">Telozion</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-frame">
+          <img
+            src="assets/sidecar-hero.webp"
+            alt="Sidecar — Autonomous Agent Orchestration — Cryptographically Bound Engineering Workflows"
+            width="1344"
+            height="756"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+
+        <div class="hero-copy">
+          <span class="eyebrow">A Telozion Development Initiative</span>
+          <h1>Accountable Autonomous Engineering.</h1>
+          <p>
+            Sidecar is an autonomous AI agent orchestration and dispatch engine built to coordinate multi-stage engineering workflows through milestone-based, cryptographically bound work contracts and continuous Pull Request governance.
+          </p>
+          <div class="cta-row">
+            <a href="https://github.com/telozion/sidecar" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              View on GitHub →
+            </a>
+            <a href="#workflow" class="btn btn-ghost">
+              How It Works
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="surface-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">01 / Architecture</span>
+          <h2>Bounded Execution. Zero Silent Drift.</h2>
+          <p>
+            Autonomous coding agents are powerful when constrained by clear contracts and verifiable checkpoints. Sidecar turns ad-hoc agent runs into structured, auditable engineering pipelines.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-tag">01 / Contracts</div>
+            <h3>Cryptographically Bound Work Contracts</h3>
+            <p>
+              Every task is issued under a milestone-based work contract specifying exact scope, permitted file boundaries, required verification checks, and cryptographic hashes—preventing unauthorized scope expansion before code ever reaches main.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">02 / Governance</div>
+            <h3>Autonomous PR Monitoring</h3>
+            <p>
+              Sidecar continuously monitors active Pull Requests, evaluates incoming diffs against contract constraints, tracks CI verification status, and flags boundary violations or unapproved modifications automatically.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">03 / Orchestration</div>
+            <h3>Multi-Stage Agent Dispatch</h3>
+            <p>
+              Complex objectives are decomposed into isolated, parallelizable milestones. Specialized agents execute scoped slices on dedicated branches while Sidecar coordinates handoffs, retries, and state transitions.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">04 / Oversight</div>
+            <h3>Human-in-the-Loop Approval Gates</h3>
+            <p>
+              Automation handles the heavy lifting without surrendering engineering authority. Sensitive merges, architectural pivots, and release promotions remain gated behind explicit human review and verifiable audit trails.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">02 / Execution Loop</span>
+          <h2>How Sidecar Monitors &amp; Dispatches PRs</h2>
+          <p>
+            Every autonomous workflow moves through four deterministic stages from contract issuance to verified merge.
+          </p>
+        </div>
+
+        <div class="flow">
+          <div class="step">
+            <div class="step-num">STEP 01</div>
+            <h3>Define Contract</h3>
+            <p>Lock milestone objectives, file boundaries, and test criteria into a signed work contract.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">STEP 02</div>
+            <h3>Dispatch Agent</h3>
+            <p>Assign isolated branch execution to an autonomous worker scoped strictly to the contract.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">STEP 03</div>
+            <h3>Monitor PR &amp; CI</h3>
+            <p>Continuously watch Pull Request diffs, CI checks, and policy compliance for drift or regressions.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">STEP 04</div>
+            <h3>Verify &amp; Gate</h3>
+            <p>Emit a verifiable completion receipt and hold merge authorization for final human sign-off.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        &copy; 2026 <a href="https://jdmccali.com" target="_blank" rel="noopener noreferrer" style="color:#fff">JDMCCALI</a> ·
+        <a href="https://telozion.com" target="_blank" rel="noopener noreferrer" style="color:#fff">Telozion</a>. All rights reserved.
+      </div>
+      <div class="footer-links">
+        <a href="https://telozion.com" target="_blank" rel="noopener noreferrer">Telozion</a>
+        <a href="https://hearthos.dev" target="_blank" rel="noopener noreferrer">HearthOS.dev</a>
+        <a href="https://civitas.telozion.com" target="_blank" rel="noopener noreferrer">CIVITAS</a>
+        <a href="https://jdmccali.com" target="_blank" rel="noopener noreferrer">JDMCCALI</a>
+        <a href="mailto:contact@telozion.com">contact@telozion.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
